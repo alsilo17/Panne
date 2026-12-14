@@ -1,0 +1,10 @@
+data/
+*.wav
+*.zip
+*.npz
+*.pt
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+PLAN_ORAL.md
+.env

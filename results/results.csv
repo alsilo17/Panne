@@ -1,0 +1,5 @@
+timestamp,method,machine,section,auc_source,auc_target,pauc,hmean,notes
+2026-12-04T10:02:04,ae_mse,fan,00,0.7058,0.3584,0.4884,0.4797,"{'epochs': 100, 'seed': 42}"
+2026-12-14T12:50:15,ae_mse,valve,00,0.5406,0.6156,0.5353,0.5615,"{'epochs': 100, 'seed': 42}"
+2026-12-14T12:51:40,ast_knn,fan,00,0.5442,0.4694,0.4979,0.502,"{'model': 'MIT/ast-finetuned-audioset-10-10-0.4593', 'k': 1, 'layer': '12', 'domain_norm': False}"
+2026-12-14T12:51:50,ast_knn,valve,00,0.7434,0.8908,0.6916,0.7665,"{'model': 'MIT/ast-finetuned-audioset-10-10-0.4593', 'k': 1, 'layer': '12', 'domain_norm': False}"
