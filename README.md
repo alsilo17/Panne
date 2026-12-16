@@ -1,6 +1,6 @@
 # Détecter les pannes de machines au son, avec une probabilité fiable
 
-Projet du cours *Advanced AI*. Équipe : *(noms à compléter)*.
+Équipe : Rémi Flachaire, Enzo Garrido, Allan Silvera.
 
 **En bref.** On détecte des pannes de machines industrielles à partir de leur son, en
 n'ayant que des enregistrements de machines **normales** pour apprendre. Nous comparons
