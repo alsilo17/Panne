@@ -26,6 +26,7 @@ def main():
         run("embed_knn.py", "--machine", m)  # modèle 2 : AST + kNN
         run("calibrate.py", "--machine", m)  # score -> probabilité
         run("figures.py", "--machine", m)    # figures + tableau récapitulatif
+    run("ablate_target.py", "--machines", *args.machines)  # apport des 10 références cibles
     if len(args.machines) > 1:
         run("explore_ast.py", "--machines", *args.machines)  # robustesse des réglages AST
 

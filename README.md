@@ -132,6 +132,27 @@ plusieurs entraînements, avec un écart-type publié de 2,9 points sur l'AUC so
 
 ![Distribution des scores sur valve](results/figures/scores_valve.png)
 
+### À quoi servent les 10 clips target ?
+
+On a repris AST + kNN (dernière couche, k = 1) sur les mêmes 200 clips de test par
+machine. On cherche le plus proche voisin parmi les 990 sons source, puis on ajoute
+les 10 sons normaux target.
+
+| Machine | Références | AUC source | AUC target | pAUC | Moy. harmonique |
+|---|---|---|---|---|---|
+| fan | 990 | 0,774 | 0,262 | 0,478 | 0,417 |
+| fan | 990 + 10 | 0,548 | 0,484 | 0,498 | 0,509 |
+| valve | 990 | 0,725 | 0,875 | 0,688 | 0,755 |
+| valve | 990 + 10 | 0,725 | 0,886 | 0,688 | 0,757 |
+
+Sur **fan**, le score baisse pour les 100 clips target, pannes comprises. L'AUC
+target remonte, mais l'AUC source baisse puisque les deux AUC utilisent les mêmes
+pannes. Au total, on reste proche du hasard. Sur **valve**, seuls 5 scores sur 200
+changent. Le modèle se débrouillait déjà bien avec les 990 sons source.
+
+Les deux lignes de chaque machine utilisent les mêmes embeddings, recalculés sur CPU
+pour cet essai. Les valeurs avec 990 + 10 diffèrent légèrement du premier calcul sur GPU.
+
 ### Calibration (ECE, plus bas = mieux)
 
 | Machine | Modèle | Brut | Platt | Isotonic | Brier (Platt) |
@@ -143,8 +164,8 @@ plusieurs entraînements, avec un écart-type publié de 2,9 points sur l'AUC so
 
 ![Diagrammes de fiabilité sur valve](results/figures/reliability_valve.png)
 
-Toutes les valeurs sont dans `results/results.csv`, `results/calibration.csv` et
-`results/ast_grid.csv`.
+Toutes les valeurs sont dans `results/results.csv`, `results/calibration.csv`,
+`results/ast_grid.csv` et `results/target_ablation.csv`.
 
 ## 6. Ce qui marche, ce qui ne marche pas
 
@@ -205,6 +226,7 @@ python train_ae.py --machine valve      # modèle 1 : autoencodeur (≈ 8 min GP
 python embed_knn.py --machine valve     # modèle 2 : AST + kNN (≈ 3 min GPU, modèle ~330 Mo)
 python calibrate.py --machine valve     # probabilité calibrée, ECE, diagramme de fiabilité
 python figures.py --machine valve       # figures + results/summary_valve.md
+python ablate_target.py --machines valve # avec et sans les 10 clips target
 python explore_ast.py                   # 56 réglages AST sur fan + valve
 ```
 
@@ -225,6 +247,7 @@ data.py                lecture des .wav dans le zip, log-mel, cache disque
 models/autoencoder.py  autoencodeur dense du baseline DCASE (640 -> 8 -> 640)
 train_ae.py            modèle 1 : entraînement + scores de l'autoencodeur
 embed_knn.py           modèle 2 : embeddings AST + plus proche voisin
+ablate_target.py       apport des 10 clips target pour AST + kNN
 explore_ast.py         robustesse : 56 réglages AST sur les deux machines
 calibrate.py           score -> probabilité (Platt, isotonic), ECE, Brier
 eval.py                métriques DCASE (AUC, pAUC, moyenne harmonique), ECE, journal CSV

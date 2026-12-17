@@ -30,6 +30,8 @@ from data import list_clips, load_wav, zip_path
 from eval import dcase_metrics, log_results
 
 MODEL_ID = "MIT/ast-finetuned-audioset-10-10-0.4593"
+DEFAULT_LAYER = "12"
+DEFAULT_K = 1
 
 
 @torch.no_grad()
@@ -63,8 +65,9 @@ def embed_split(machine: str, split: str, batch_size: int = 8) -> tuple[pd.DataF
     return meta, emb
 
 
-def knn_scores(train_emb, train_meta, test_emb, k: int = 1, domain_norm: bool = False) -> np.ndarray:
-    """Distance cosinus au k-ième voisin normal, min sur les domaines source / target.
+def knn_scores(train_emb, train_meta, test_emb, k: int = DEFAULT_K, domain_norm: bool = False,
+               *, domains=("source", "target")) -> np.ndarray:
+    """Distance cosinus au k-ième voisin normal, min sur les domaines choisis.
 
     domain_norm : chaque distance est divisée par la distance typique entre normaux
     d'entraînement du même domaine (k-ième voisin, médiane). Sans ça, le domaine
@@ -75,7 +78,7 @@ def knn_scores(train_emb, train_meta, test_emb, k: int = 1, domain_norm: bool = 
         return a / np.linalg.norm(a, axis=1, keepdims=True)
     tr, te = norm(train_emb), norm(test_emb)
     per_domain = []
-    for dom in ("source", "target"):
+    for dom in domains:
         ref = tr[(train_meta.domain == dom).to_numpy()]
         kk = min(k, len(ref) - 1)
         d = np.sort(1.0 - te @ ref.T, axis=1)[:, kk - 1]          # (n_test,)
@@ -95,8 +98,8 @@ def select_layer(emb: np.ndarray, layer: str) -> np.ndarray:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--machine", default="fan", choices=config.MACHINES)
-    ap.add_argument("--k", type=int, default=1)
-    ap.add_argument("--layer", default="12", help="couche AST 0..12 (12 = dernière) ou 'mean'")
+    ap.add_argument("--k", type=int, default=DEFAULT_K)
+    ap.add_argument("--layer", default=DEFAULT_LAYER, help="couche AST 0..12 (12 = dernière) ou 'mean'")
     ap.add_argument("--domain-norm", action="store_true",
                     help="normaliser les distances par domaine (testé : pas de gain net)")
     args = ap.parse_args()

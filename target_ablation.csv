@@ -1,0 +1,5 @@
+machine,section,source_refs,target_refs,lower_scores,auc_source,auc_target,pauc,hmean
+fan,00,990,0,0,0.774,0.2622,0.4784,0.4169
+fan,00,990,10,100,0.548,0.4844,0.4979,0.5087
+valve,00,990,0,0,0.7252,0.875,0.6884,0.7548
+valve,00,990,10,5,0.7252,0.8856,0.6884,0.7574
